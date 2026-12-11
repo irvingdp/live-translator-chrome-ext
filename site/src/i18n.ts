@@ -31,6 +31,8 @@ export type Strings = {
   title: string;
   description: string;
   heroTitle: string;
+  // A phrase inside heroTitle drawn in the accent colour.
+  heroEmphasis?: string;
   heroLead: string;
   install: string;
   source: string;
@@ -62,7 +64,8 @@ export const STRINGS: Record<Lang, Strings> = {
     title: 'Bilingual Live Captions — live translated captions for any tab',
     description:
       'A Chrome extension that shows the original line and its translation, live, over any video tab. Bring your own Gemini API key.',
-    heroTitle: 'Understand any video, in two languages at once.',
+    heroTitle: 'Bilingual live captions, word by word, on any video. Language learning made easier.',
+    heroEmphasis: 'word by word',
     heroLead:
       'Bilingual Live Captions listens to the tab you pick and shows the original line with its translation right on the video — live, in 78 languages.',
     install: 'Add to Chrome — free',
@@ -168,7 +171,9 @@ export const STRINGS: Record<Lang, Strings> = {
     title: '雙語即時字幕 Bilingual Live Captions — 任何分頁都能即時翻譯',
     description:
       'Chrome 擴充功能：在任何影片分頁上即時顯示原文與譯文兩行字幕，使用你自己的 Gemini API 金鑰。',
-    heroTitle: '任何影片，同時用兩種語言看懂。',
+    // \u200b marks where the line may break; the heading keeps words whole.
+    heroTitle: '任何影片\u200b都能逐字顯示\u200b雙語即時字幕，\u200b學習外語\u200b更省力',
+    heroEmphasis: '逐字',
     heroLead: '雙語即時字幕會擷取你選的分頁聲音，直接在影片上即時顯示原文與譯文，支援 78 種語言。',
     install: '免費加到 Chrome',
     source: '查看原始碼',
