@@ -64,7 +64,8 @@ export const STRINGS: Record<Lang, Strings> = {
     title: 'Bilingual Live Captions — live translated captions for any tab',
     description:
       'A Chrome extension that shows the original line and its translation, live, over any video tab. Bring your own Gemini API key.',
-    heroTitle: 'Understand any video, in two languages at once.',
+    heroTitle: 'Bilingual live captions, word by word, on any video. Language learning made easier.',
+    heroEmphasis: 'word by word',
     heroLead:
       'Bilingual Live Captions listens to the tab you pick and shows the original line with its translation right on the video — live, in 78 languages.',
     install: 'Add to Chrome — free',
