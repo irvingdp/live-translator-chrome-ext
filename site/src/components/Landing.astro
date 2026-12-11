@@ -9,6 +9,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const t = STRINGS[lang];
+const [titleBefore, titleAfter] = t.heroEmphasis
+  ? t.heroTitle.split(t.heroEmphasis)
+  : [t.heroTitle, undefined];
 const otherHref = lang === 'en' ? url('zh-tw/') : url('');
 const video = `video/intro-${t.videoLocale}`;
 // One family of drawn line icons, in the order of t.features: two caption
@@ -35,7 +38,9 @@ const alternates = [
 
   <main>
     <section class="wrap hero">
-      <h1>{t.heroTitle}</h1>
+      <h1>
+        {titleBefore}{titleAfter !== undefined && <em>{t.heroEmphasis}</em>}{titleAfter}
+      </h1>
       <p class="lead">{t.heroLead}</p>
       <div class="ctas">
         <a class="btn primary" href={STORE_URL}>{t.install}</a>
@@ -207,6 +212,11 @@ const alternates = [
     margin: 0 auto 18px;
     max-width: 16em;
     text-wrap: balance;
+    word-break: keep-all;
+  }
+  h1 em {
+    font-style: normal;
+    color: var(--accent-ink);
   }
   .lead {
     color: var(--muted);
