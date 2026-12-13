@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { PopupApp, type PopupApi } from '../../src/popup/PopupApp';
 import { INITIAL_RATING_PROMPT } from '../../src/core/rating-prompt';
-import { DEFAULT_SETTINGS } from '../../src/core/settings';
+import { DEFAULT_SETTINGS as INSTALL_DEFAULTS } from '../../src/core/settings';
+
+// Most of these tests were written around live mode; a new install starts in
+// read-ahead (see 'a new install' below), so they pin live mode explicitly.
+const DEFAULT_SETTINGS = { ...INSTALL_DEFAULTS, transcriber: 'gemini' } as const;
 
 function createApi(overrides: Partial<PopupApi> = {}): PopupApi {
   return {
@@ -136,7 +140,7 @@ describe('PopupApp', () => {
       name: '如何建立 Gemini API Key？',
     })).toHaveAttribute(
       'href',
-      'onboarding.html',
+      'gemini-guide.html',
     );
     expect(api.start).not.toHaveBeenCalled();
   });
@@ -283,7 +287,7 @@ describe('PopupApp', () => {
     expect(screen.queryByLabelText('翻譯服務')).not.toBeInTheDocument();
     expect(
       screen.getByRole('link', { name: '如何建立 Gemini API Key？' }),
-    ).toHaveAttribute('href', 'onboarding.html');
+    ).toHaveAttribute('href', 'gemini-guide.html');
     // Gemini pairs complete semantic sentences; visual wrapping must not
     // create different source and target row counts.
     expect(screen.queryByLabelText('每行長度上限')).not.toBeInTheDocument();
@@ -414,8 +418,9 @@ describe('PopupApp', () => {
       expect(api.requestPermission).toHaveBeenCalledWith('groq');
       expect(screen.getByLabelText('Groq API Key')).toBeInTheDocument();
       expect(screen.queryByLabelText('Gemini API Key')).not.toBeInTheDocument();
-      expect(screen.getByRole('link', { name: /console\.groq\.com/ }))
-        .toHaveAttribute('href', 'https://console.groq.com/keys');
+      // The Groq key's link goes to the welcome page, which walks through creating one.
+      expect(screen.getByRole('link', { name: '如何建立 Groq API Key？' }))
+        .toHaveAttribute('href', 'onboarding.html');
       // With Whisper the viewer picks the translator; Chrome's is the default.
       const translator = screen.getByLabelText('翻譯服務');
       expect(translator).toBeEnabled();
@@ -663,7 +668,7 @@ describe('PopupApp', () => {
     const notice = await screen.findByText(/已不再支援 Deepgram，字幕已改用 Gemini live/);
     expect(within(notice.closest<HTMLElement>('[role="status"]')!).getByRole('link', {
       name: '如何建立 Gemini API Key？',
-    })).toHaveAttribute('href', 'onboarding.html');
+    })).toHaveAttribute('href', 'gemini-guide.html');
   });
 
   it('shows no Deepgram notice otherwise', async () => {
@@ -706,6 +711,26 @@ describe('PopupApp', () => {
 
     releaseStart({ state: 'running', tabId: 42 });
     expect(await screen.findByRole('switch', { name: '開始即時字幕' })).not.toBeChecked();
+  });
+});
+
+describe('PopupApp on a new install', () => {
+  it('starts in read-ahead mode and asks only for the Groq key, linking to the welcome page', async () => {
+    render(<PopupApp api={createApi({ loadSettings: vi.fn().mockResolvedValue(INSTALL_DEFAULTS) })} />);
+
+    expect(await screen.findByLabelText('Groq API Key')).toBeVisible();
+    expect(screen.queryByLabelText('Gemini API Key')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: '如何建立 Groq API Key？' })).toHaveAttribute('href', 'onboarding.html');
+    expect(screen.queryByRole('link', { name: '如何建立 Gemini API Key？' })).not.toBeInTheDocument();
+  });
+
+  it('links a missing Groq key at start to the welcome page', async () => {
+    render(<PopupApp api={createApi({ loadSettings: vi.fn().mockResolvedValue(INSTALL_DEFAULTS) })} />);
+
+    fireEvent.click(await screen.findByRole('switch'));
+
+    const status = (await screen.findByText(/請先輸入 Groq API Key/)).closest<HTMLElement>('[role="status"]')!;
+    expect(within(status).getByRole('link', { name: '如何建立 Groq API Key？' })).toHaveAttribute('href', 'onboarding.html');
   });
 });
 

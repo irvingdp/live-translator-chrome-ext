@@ -71,91 +71,179 @@
   "decreaseCaptionBackground": { "message": "減少字幕背景透明度", "description": "Caption toolbar action that decreases background opacity." },
   "geminiGuideLink": {
     "message": "如何建立 Gemini API Key？",
-    "description": "Link from the popup to the first-use Gemini API key guide."
+    "description": "Link from the popup to the Gemini key guide, the page for the key live mode needs."
   },
-  "onboardingPageTitle": {
-    "message": "建立 Gemini API Key｜雙語即時字幕翻譯",
-    "description": "Browser tab title for the Gemini onboarding guide."
+  "welcomePageTitle": {
+    "message": "歡迎使用雙語即時字幕翻譯",
+    "description": "Browser tab title for the welcome page."
   },
-  "onboardingEyebrow": {
+  "welcomeEyebrow": {
     "message": "初次使用設定",
-    "description": "Small heading above the onboarding title."
+    "description": "Small heading above the welcome page title."
   },
-  "onboardingTitle": {
+  "welcomeTitle": {
+    "message": "建立你的 Groq API Key",
+    "description": "Main heading of the welcome page."
+  },
+  "welcomeSubtitle": {
+    "message": "預讀模式會在你聽到之前先翻好字幕，讓每句話一開口就有字幕。只要一把免費的 Groq API Key，照以下四個步驟建立，再貼回擴充功能。",
+    "description": "Introductory copy for the welcome page, which sets up read-ahead mode with a Groq key."
+  },
+  "welcomeOpenGroq": {
+    "message": "開啟 Groq Console",
+    "description": "Button that opens the Groq Console API Keys page."
+  },
+  "welcomeStepSignInTitle": {
+    "message": "登入 Groq Console",
+    "description": "Welcome page step one heading."
+  },
+  "welcomeStepSignInBody": {
+    "message": "開啟 Groq Console，用 Google 或 GitHub 帳號登入，或用 Email 註冊。",
+    "description": "Welcome page step one instructions."
+  },
+  "welcomeStepCreateTitle": {
+    "message": "建立新的 API Key",
+    "description": "Welcome page step two heading."
+  },
+  "welcomeStepCreateBody": {
+    "message": "在 API Keys 頁面按右上角的「Create API Key」。",
+    "description": "Welcome page step two instructions."
+  },
+  "welcomeStepNameTitle": {
+    "message": "命名並送出",
+    "description": "Welcome page step three heading."
+  },
+  "welcomeStepNameBody": {
+    "message": "Display Name 隨意填，例如「Bilingual Live Captions」；Expiration 選「No expiration」，再按 Submit。",
+    "description": "Welcome page step three instructions."
+  },
+  "welcomeStepCopyTitle": {
+    "message": "複製 Key 並貼回擴充功能",
+    "description": "Welcome page step four heading."
+  },
+  "welcomeStepCopyBody": {
+    "message": "按 Copy 複製 Key。這把 Key 只會顯示這一次，請馬上開啟擴充功能 Popup，貼到 Groq API Key 欄位，再按「設定」。",
+    "description": "Welcome page step four instructions."
+  },
+  "welcomeCreateButtonAlt": {
+    "message": "Groq Console 的 API Keys 頁面，右上角是 Create API Key 按鈕。",
+    "description": "Alternative text for the Groq create-button screenshot."
+  },
+  "welcomeCreateDialogAlt": {
+    "message": "Create API Key 對話框，已填好 Display Name，Expiration 為 No expiration，下方是 Submit 按鈕。",
+    "description": "Alternative text for the Groq create-dialog screenshot."
+  },
+  "welcomeCopyKeyAlt": {
+    "message": "新 Key 建立完成的對話框，Key 旁邊是 Copy 按鈕。",
+    "description": "Alternative text for the Groq copy-key screenshot."
+  },
+  "welcomeNotesLabel": {
+    "message": "API Key 重要提醒",
+    "description": "Accessible label for the welcome page notes section."
+  },
+  "welcomeSecurityTitle": {
+    "message": "妥善保管你的 Key",
+    "description": "Welcome page security note heading."
+  },
+  "welcomeSecurityBody": {
+    "message": "請勿分享或公開 API Key。若 Key 外洩，請立即到 Groq Console 刪除並建立新的 Key。擴充功能只會將 Key 保存在這台裝置的 Chrome 本機儲存空間。",
+    "description": "Welcome page security guidance."
+  },
+  "welcomeBillingTitle": {
+    "message": "免費就能開始",
+    "description": "Welcome page billing note heading."
+  },
+  "welcomeBillingBody": {
+    "message": "Groq 提供免費方案，不用綁信用卡；每天有請求次數上限（目前語音辨識約每天 2,000 次），一般看影片已經足夠。",
+    "description": "Welcome page billing guidance."
+  },
+  "groqGuideLink": {
+    "message": "如何建立 Groq API Key？",
+    "description": "Link from the popup to the welcome page, which walks through creating a Groq key."
+  },
+  "geminiGuidePageTitle": {
+    "message": "建立 Gemini API Key｜雙語即時字幕翻譯",
+    "description": "Browser tab title for the Gemini key guide."
+  },
+  "geminiGuideEyebrow": {
+    "message": "即時模式設定",
+    "description": "Small heading above the Gemini key guide title."
+  },
+  "geminiGuideTitle": {
     "message": "建立你的 Gemini API Key",
-    "description": "Main heading of the onboarding guide."
+    "description": "Main heading of the Gemini key guide."
   },
-  "onboardingSubtitle": {
+  "geminiGuideSubtitle": {
     "message": "按照以下四個步驟在 Google AI Studio 建立 Key，再貼回雙語即時字幕翻譯。",
-    "description": "Introductory copy for the onboarding guide."
+    "description": "Introductory copy for the Gemini key guide."
   },
-  "onboardingOpenAiStudio": {
+  "geminiGuideOpenAiStudio": {
     "message": "開啟 Google AI Studio",
     "description": "Button that opens the Google AI Studio API Keys page."
   },
-  "onboardingStepSignInTitle": {
+  "geminiGuideStepSignInTitle": {
     "message": "登入 Google AI Studio",
-    "description": "Onboarding step one heading."
+    "description": "Gemini key guide step one heading."
   },
-  "onboardingStepSignInBody": {
+  "geminiGuideStepSignInBody": {
     "message": "開啟 API Keys 頁面並登入 Google 帳號。若 Google 顯示服務條款，請閱讀並同意後繼續。",
-    "description": "Onboarding step one instructions."
+    "description": "Gemini key guide step one instructions."
   },
-  "onboardingStepCreateTitle": {
+  "geminiGuideStepCreateTitle": {
     "message": "使用現有 Key 或建立新 Key",
-    "description": "Onboarding step two heading."
+    "description": "Gemini key guide step two heading."
   },
-  "onboardingStepCreateBody": {
+  "geminiGuideStepCreateBody": {
     "message": "新使用者可能已有系統自動建立的 project 與 Key；若列表中已有 Key，可直接跳到步驟 4。否則請按 Create API key。",
-    "description": "Onboarding step two instructions."
+    "description": "Gemini key guide step two instructions."
   },
-  "onboardingStepProjectTitle": {
+  "geminiGuideStepProjectTitle": {
     "message": "命名 Key 並選擇 project",
-    "description": "Onboarding step three heading."
+    "description": "Gemini key guide step three heading."
   },
-  "onboardingStepProjectBody": {
+  "geminiGuideStepProjectBody": {
     "message": "名稱輸入「Bilingual Live Captions」，選擇已匯入的 project，再按 Create key。若沒有可選項目，請先使用 Import projects。",
-    "description": "Onboarding step three instructions."
+    "description": "Gemini key guide step three instructions."
   },
-  "onboardingStepCopyTitle": {
+  "geminiGuideStepCopyTitle": {
     "message": "複製 Key 並回到擴充功能設定",
-    "description": "Onboarding step four heading."
+    "description": "Gemini key guide step four heading."
   },
-  "onboardingStepCopyBody": {
+  "geminiGuideStepCopyBody": {
     "message": "按 Key 右側的 Copy icon，開啟擴充功能 Popup，貼到 Gemini API Key 欄位，再按「設定」。",
-    "description": "Onboarding step four instructions."
+    "description": "Gemini key guide step four instructions."
   },
-  "onboardingCreateButtonAlt": {
+  "geminiGuideCreateButtonAlt": {
     "message": "Google AI Studio API Keys 頁面，Create API key 按鈕已標示。",
     "description": "Alternative text for the create-button screenshot."
   },
-  "onboardingCreateDialogAlt": {
+  "geminiGuideCreateDialogAlt": {
     "message": "建立新 Key 對話框，Key 名稱、project 與 Create key 按鈕清楚可見。",
     "description": "Alternative text for the create-dialog screenshot."
   },
-  "onboardingCopyKeyAlt": {
+  "geminiGuideCopyKeyAlt": {
     "message": "Google AI Studio Key 列表，Copy icon 已標示。",
     "description": "Alternative text for the copy-key screenshot."
   },
-  "onboardingNotesLabel": {
+  "geminiGuideNotesLabel": {
     "message": "API Key 重要提醒",
-    "description": "Accessible label for the onboarding notes section."
+    "description": "Accessible label for the Gemini key guide notes section."
   },
-  "onboardingSecurityTitle": {
+  "geminiGuideSecurityTitle": {
     "message": "妥善保管你的 Key",
-    "description": "Onboarding security note heading."
+    "description": "Gemini key guide security note heading."
   },
-  "onboardingSecurityBody": {
+  "geminiGuideSecurityBody": {
     "message": "請勿分享或公開 API Key。若 Key 外洩，請立即到 AI Studio 刪除並建立新的 Key。擴充功能只會將 Key 保存在這台裝置的 Chrome 本機儲存空間。",
-    "description": "Onboarding security guidance."
+    "description": "Gemini key guide security guidance."
   },
-  "onboardingBillingTitle": {
+  "geminiGuideBillingTitle": {
     "message": "開始使用不必設定付費",
-    "description": "Onboarding billing note heading."
+    "description": "Gemini key guide billing note heading."
   },
-  "onboardingBillingBody": {
+  "geminiGuideBillingBody": {
     "message": "AI Studio 提供有用量限制的免費方案；只有選擇付費用量或需要更高額度時，才需要使用 Set up billing。",
-    "description": "Onboarding billing guidance."
+    "description": "Gemini key guide billing guidance."
   },
 
   "languageHeading": {
@@ -927,13 +1015,6 @@
   "errorReadAheadTranslatorUnsupported": {
     "message": "Chrome 內建翻譯不支援此語言，請把語音辨識改回「Gemini（含翻譯）」",
     "description": "Caption overlay error when Chrome translation cannot translate the language pair."
-  },
-  "providerSignupLink": {
-    "message": "前往申請 API Key：$1",
-    "description": "Link under a provider dropdown. $1 is the provider's sign-up domain.",
-    "placeholders": {
-      "domain": { "content": "$1", "example": "console.groq.com" }
-    }
   },
   "transcriberLive": {
     "message": "即時音訊模式",

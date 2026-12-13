@@ -139,11 +139,16 @@ describe('normalizeSettings transcriber', () => {
 });
 
 describe('validateSettingsForStart', () => {
-  it('asks live mode for the Gemini key, and read-ahead (Groq by default) for the Groq key', () => {
-    expect(validateSettingsForStart(DEFAULT_SETTINGS)).toEqual({ geminiApiKey: '請輸入 Gemini API Key' });
-    expect(validateSettingsForStart({ ...DEFAULT_SETTINGS, geminiApiKey: 'gm' })).toEqual({});
-    const readAhead = { ...DEFAULT_SETTINGS, transcriber: 'gemini-read-ahead' } as const;
-    expect(validateSettingsForStart(readAhead)).toEqual({ groqApiKey: '請輸入 Groq API Key' });
+  it('starts a new install in read-ahead mode, which needs only the Groq key', () => {
+    expect(DEFAULT_SETTINGS.transcriber).toBe('gemini-read-ahead');
+    expect(validateSettingsForStart(DEFAULT_SETTINGS)).toEqual({ groqApiKey: '請輸入 Groq API Key' });
+    expect(validateSettingsForStart({ ...DEFAULT_SETTINGS, groqApiKey: 'gsk' })).toEqual({});
+  });
+
+  it('asks live mode for the Gemini key', () => {
+    const live = { ...DEFAULT_SETTINGS, transcriber: 'gemini' } as const;
+    expect(validateSettingsForStart(live)).toEqual({ geminiApiKey: '請輸入 Gemini API Key' });
+    expect(validateSettingsForStart({ ...live, geminiApiKey: 'gm' })).toEqual({});
   });
 });
 
@@ -163,7 +168,8 @@ describe('read-ahead services', () => {
   it("asks for the keys of the recognizer chosen, and only those (Chrome's translation needs none)", () => {
     expect(requiredApiKeys({ ...readAhead, readAheadRecognizer: 'groq' })).toEqual(['groqApiKey']);
     // Gemini live ignores the read-ahead choice.
-    expect(requiredApiKeys({ ...DEFAULT_SETTINGS, readAheadRecognizer: 'groq' })).toEqual(['geminiApiKey']);
+    expect(requiredApiKeys({ ...DEFAULT_SETTINGS, transcriber: 'gemini', readAheadRecognizer: 'groq' }))
+      .toEqual(['geminiApiKey']);
     expect(validateSettingsForStart({ ...readAhead, readAheadRecognizer: 'groq' }))
       .toEqual({ groqApiKey: '請輸入 Groq API Key' });
   });

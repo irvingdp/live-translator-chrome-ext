@@ -71,91 +71,179 @@
   "decreaseCaptionBackground": { "message": "Decrease caption background opacity", "description": "Caption toolbar action that decreases background opacity." },
   "geminiGuideLink": {
     "message": "How to create a Gemini API key",
-    "description": "Link from the popup to the first-use Gemini API key guide."
+    "description": "Link from the popup to the Gemini key guide, the page for the key live mode needs."
   },
-  "onboardingPageTitle": {
-    "message": "Create a Gemini API key | Bilingual Live Captions",
-    "description": "Browser tab title for the Gemini onboarding guide."
+  "welcomePageTitle": {
+    "message": "Welcome to Bilingual Live Captions",
+    "description": "Browser tab title for the welcome page."
   },
-  "onboardingEyebrow": {
+  "welcomeEyebrow": {
     "message": "FIRST-TIME SETUP",
-    "description": "Small heading above the onboarding title."
+    "description": "Small heading above the welcome page title."
   },
-  "onboardingTitle": {
+  "welcomeTitle": {
+    "message": "Create your Groq API key",
+    "description": "Main heading of the welcome page."
+  },
+  "welcomeSubtitle": {
+    "message": "Read-ahead mode translates each line before you hear it, so captions appear as the speech starts. It needs one free Groq API key: create it in the four steps below, then paste it into the extension.",
+    "description": "Introductory copy for the welcome page, which sets up read-ahead mode with a Groq key."
+  },
+  "welcomeOpenGroq": {
+    "message": "Open Groq Console",
+    "description": "Button that opens the Groq Console API Keys page."
+  },
+  "welcomeStepSignInTitle": {
+    "message": "Sign in to Groq Console",
+    "description": "Welcome page step one heading."
+  },
+  "welcomeStepSignInBody": {
+    "message": "Open Groq Console and sign in with Google or GitHub, or sign up with an email address.",
+    "description": "Welcome page step one instructions."
+  },
+  "welcomeStepCreateTitle": {
+    "message": "Create a new API key",
+    "description": "Welcome page step two heading."
+  },
+  "welcomeStepCreateBody": {
+    "message": "On the API Keys page, choose Create API Key at the top right.",
+    "description": "Welcome page step two instructions."
+  },
+  "welcomeStepNameTitle": {
+    "message": "Name it and submit",
+    "description": "Welcome page step three heading."
+  },
+  "welcomeStepNameBody": {
+    "message": "Any display name will do, such as \"Bilingual Live Captions\". Set Expiration to No expiration, then choose Submit.",
+    "description": "Welcome page step three instructions."
+  },
+  "welcomeStepCopyTitle": {
+    "message": "Copy the key into the extension",
+    "description": "Welcome page step four heading."
+  },
+  "welcomeStepCopyBody": {
+    "message": "Choose Copy. The key is shown only this once, so open the extension popup right away, paste it into the Groq API Key field and choose Set.",
+    "description": "Welcome page step four instructions."
+  },
+  "welcomeCreateButtonAlt": {
+    "message": "The API Keys page in Groq Console, with the Create API Key button at the top right.",
+    "description": "Alternative text for the Groq create-button screenshot."
+  },
+  "welcomeCreateDialogAlt": {
+    "message": "The Create API Key dialog with a display name filled in, Expiration set to No expiration, and the Submit button.",
+    "description": "Alternative text for the Groq create-dialog screenshot."
+  },
+  "welcomeCopyKeyAlt": {
+    "message": "The dialog after the key is created, with the Copy button next to the key.",
+    "description": "Alternative text for the Groq copy-key screenshot."
+  },
+  "welcomeNotesLabel": {
+    "message": "Important notes about your API key",
+    "description": "Accessible label for the welcome page notes section."
+  },
+  "welcomeSecurityTitle": {
+    "message": "Keep your key safe",
+    "description": "Welcome page security note heading."
+  },
+  "welcomeSecurityBody": {
+    "message": "Never share or publish your API key. If it leaks, delete it in Groq Console right away and create a new one. The extension keeps the key only in Chrome's local storage on this device.",
+    "description": "Welcome page security guidance."
+  },
+  "welcomeBillingTitle": {
+    "message": "Free to start",
+    "description": "Welcome page billing note heading."
+  },
+  "welcomeBillingBody": {
+    "message": "Groq has a free plan with no credit card. It caps requests per day (currently about 2,000 for speech recognition), which is plenty for everyday viewing.",
+    "description": "Welcome page billing guidance."
+  },
+  "groqGuideLink": {
+    "message": "How to create a Groq API key",
+    "description": "Link from the popup to the welcome page, which walks through creating a Groq key."
+  },
+  "geminiGuidePageTitle": {
+    "message": "Create a Gemini API key | Bilingual Live Captions",
+    "description": "Browser tab title for the Gemini key guide."
+  },
+  "geminiGuideEyebrow": {
+    "message": "LIVE MODE SETUP",
+    "description": "Small heading above the Gemini key guide title."
+  },
+  "geminiGuideTitle": {
     "message": "Create your Gemini API key",
-    "description": "Main heading of the onboarding guide."
+    "description": "Main heading of the Gemini key guide."
   },
-  "onboardingSubtitle": {
+  "geminiGuideSubtitle": {
     "message": "Follow these four steps in Google AI Studio, then paste the key into Bilingual Live Captions.",
-    "description": "Introductory copy for the onboarding guide."
+    "description": "Introductory copy for the Gemini key guide."
   },
-  "onboardingOpenAiStudio": {
+  "geminiGuideOpenAiStudio": {
     "message": "Open Google AI Studio",
     "description": "Button that opens the Google AI Studio API Keys page."
   },
-  "onboardingStepSignInTitle": {
+  "geminiGuideStepSignInTitle": {
     "message": "Sign in to Google AI Studio",
-    "description": "Onboarding step one heading."
+    "description": "Gemini key guide step one heading."
   },
-  "onboardingStepSignInBody": {
+  "geminiGuideStepSignInBody": {
     "message": "Open the API Keys page and sign in with your Google Account. If Google shows its terms, review and accept them before continuing.",
-    "description": "Onboarding step one instructions."
+    "description": "Gemini key guide step one instructions."
   },
-  "onboardingStepCreateTitle": {
+  "geminiGuideStepCreateTitle": {
     "message": "Use an existing key or create one",
-    "description": "Onboarding step two heading."
+    "description": "Gemini key guide step two heading."
   },
-  "onboardingStepCreateBody": {
+  "geminiGuideStepCreateBody": {
     "message": "New users may already have a project and key. If a key is listed, you can skip to step 4. Otherwise, select Create API key.",
-    "description": "Onboarding step two instructions."
+    "description": "Gemini key guide step two instructions."
   },
-  "onboardingStepProjectTitle": {
+  "geminiGuideStepProjectTitle": {
     "message": "Name the key and choose a project",
-    "description": "Onboarding step three heading."
+    "description": "Gemini key guide step three heading."
   },
-  "onboardingStepProjectBody": {
+  "geminiGuideStepProjectBody": {
     "message": "Name it “Bilingual Live Captions”, choose an imported project, and select Create key. If no project is available, use Import projects first.",
-    "description": "Onboarding step three instructions."
+    "description": "Gemini key guide step three instructions."
   },
-  "onboardingStepCopyTitle": {
+  "geminiGuideStepCopyTitle": {
     "message": "Copy the key and set it in the extension",
-    "description": "Onboarding step four heading."
+    "description": "Gemini key guide step four heading."
   },
-  "onboardingStepCopyBody": {
+  "geminiGuideStepCopyBody": {
     "message": "Select the Copy icon beside the key. Open the extension popup, paste it into Gemini API Key, then select Set.",
-    "description": "Onboarding step four instructions."
+    "description": "Gemini key guide step four instructions."
   },
-  "onboardingCreateButtonAlt": {
+  "geminiGuideCreateButtonAlt": {
     "message": "Google AI Studio API Keys page with the Create API key button highlighted.",
     "description": "Alternative text for the create-button screenshot."
   },
-  "onboardingCreateDialogAlt": {
+  "geminiGuideCreateDialogAlt": {
     "message": "Create a new key dialog with the key name, project, and Create key button highlighted.",
     "description": "Alternative text for the create-dialog screenshot."
   },
-  "onboardingCopyKeyAlt": {
+  "geminiGuideCopyKeyAlt": {
     "message": "Google AI Studio key list with the Copy icon highlighted.",
     "description": "Alternative text for the copy-key screenshot."
   },
-  "onboardingNotesLabel": {
+  "geminiGuideNotesLabel": {
     "message": "Important API key notes",
-    "description": "Accessible label for the onboarding notes section."
+    "description": "Accessible label for the Gemini key guide notes section."
   },
-  "onboardingSecurityTitle": {
+  "geminiGuideSecurityTitle": {
     "message": "Keep your key private",
-    "description": "Onboarding security note heading."
+    "description": "Gemini key guide security note heading."
   },
-  "onboardingSecurityBody": {
+  "geminiGuideSecurityBody": {
     "message": "Never share or post your API key. If it is exposed, delete it in AI Studio and create a replacement. The extension keeps it in local Chrome storage on this device.",
-    "description": "Onboarding security guidance."
+    "description": "Gemini key guide security guidance."
   },
-  "onboardingBillingTitle": {
+  "geminiGuideBillingTitle": {
     "message": "Billing is optional to start",
-    "description": "Onboarding billing note heading."
+    "description": "Gemini key guide billing note heading."
   },
-  "onboardingBillingBody": {
+  "geminiGuideBillingBody": {
     "message": "AI Studio offers a limited free tier. You only need Set up billing if you choose paid usage or need higher limits.",
-    "description": "Onboarding billing guidance."
+    "description": "Gemini key guide billing guidance."
   },
 
   "languageHeading": {
@@ -927,13 +1015,6 @@
   "errorReadAheadTranslatorUnsupported": {
     "message": "Chrome's built-in translation cannot translate this language. Choose Gemini (translates too) for speech recognition instead.",
     "description": "Caption overlay error when Chrome translation cannot translate the language pair."
-  },
-  "providerSignupLink": {
-    "message": "Get an API key: $1",
-    "description": "Link under a provider dropdown. $1 is the provider's sign-up domain.",
-    "placeholders": {
-      "domain": { "content": "$1", "example": "console.groq.com" }
-    }
   },
   "transcriberLive": {
     "message": "Live audio",
