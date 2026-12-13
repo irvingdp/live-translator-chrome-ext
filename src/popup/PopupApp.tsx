@@ -296,6 +296,24 @@ export function PopupApp({ api }: { api: PopupApi }) {
   const chromeBlocked = chromeStatus === 'unsupported' || chromeStatus === 'unavailable';
   const isReadAhead = transcriber === 'gemini-read-ahead';
   const closeRating = () => setRatingVisible(false);
+  // Read-ahead's Groq key: shown under whichever Groq service needs it.
+  const groqKeyField = keys.includes('groqApiKey') && (
+    <>
+      <GuideLink href={WELCOME_PAGE} label={t('groqGuideLink')} />
+      <ConfigurableSecretField
+        id="groq-key"
+        label="Groq API Key"
+        onSave={(groqApiKey) => {
+          update('groqApiKey', groqApiKey);
+        }}
+        onToggle={() => setRevealedSecret((current) =>
+          current === 'groq-key' ? undefined : 'groq-key'
+        )}
+        revealed={revealedSecret === 'groq-key'}
+        value={settings.groqApiKey}
+      />
+    </>
+  );
   return (
     <main className="popup">
       {ratingVisible && (
@@ -353,11 +371,15 @@ export function PopupApp({ api }: { api: PopupApi }) {
               message === t('deepgramRemovedNeedGeminiKey') ? (
                 <>
                   {message}
-                  <a
-                    href="onboarding.html"
-                    target="_blank"
-                  >
+                  <a href={GEMINI_GUIDE_PAGE} target="_blank">
                     {t('geminiGuideLink')}
+                  </a>
+                </>
+              ) : message === t('needGroqKey') ? (
+                <>
+                  {message}{' '}
+                  <a href={WELCOME_PAGE} target="_blank">
+                    {t('groqGuideLink')}
                   </a>
                 </>
               ) : message || t(statusMessageKey(status))}
@@ -429,6 +451,9 @@ export function PopupApp({ api }: { api: PopupApi }) {
             {webGpu === false && (
               <p className="field-hint" role="note">{t('localWhisperNoWebGpu')}</p>
             )}
+            {/* The Groq key sits under the Groq service that needs it: the
+                recognizer, or with Local Whisper the translator. */}
+            {recognizer === 'groq' && groqKeyField}
             {recognizer === 'local' && (
               <LocalWhisperPanel
                 cached={modelCached}
@@ -491,6 +516,7 @@ export function PopupApp({ api }: { api: PopupApi }) {
             {settings.readAheadTranslator === 'groq' && (
               <p className="field-hint" role="note">{t('translatorGroqHint')}</p>
             )}
+            {recognizer !== 'groq' && groqKeyField}
             {settings.readAheadTranslator === 'chrome' && chromeBlocked && (
               <p className="field-hint" role="note">
                 {t(chromeStatus === 'unsupported'
@@ -503,7 +529,7 @@ export function PopupApp({ api }: { api: PopupApi }) {
 
         {keys.includes('geminiApiKey') && (
           <>
-            <GeminiGuideLink />
+            <GuideLink href={GEMINI_GUIDE_PAGE} label={t('geminiGuideLink')} />
             <ConfigurableSecretField
               id="gemini-key"
               label="Gemini API Key"
@@ -515,23 +541,6 @@ export function PopupApp({ api }: { api: PopupApi }) {
               )}
               revealed={revealedSecret === 'gemini-key'}
               value={settings.geminiApiKey}
-            />
-          </>
-        )}
-        {keys.includes('groqApiKey') && (
-          <>
-            <ProviderLink href="https://console.groq.com/keys" label="console.groq.com" />
-            <ConfigurableSecretField
-              id="groq-key"
-              label="Groq API Key"
-              onSave={(groqApiKey) => {
-                update('groqApiKey', groqApiKey);
-              }}
-              onToggle={() => setRevealedSecret((current) =>
-                current === 'groq-key' ? undefined : 'groq-key'
-              )}
-              revealed={revealedSecret === 'groq-key'}
-              value={settings.groqApiKey}
             />
           </>
         )}
@@ -781,18 +790,15 @@ function chromeProbeSource(source: string | undefined): string {
   return !source || source === GEMINI_AUTO_SOURCE ? 'en' : source;
 }
 
-function ProviderLink({ href, label }: { href: string; label: string }) {
-  return (
-    <a className="provider-link" href={href} rel="noreferrer" target="_blank">
-      {t('providerSignupLink', label)}
-    </a>
-  );
-}
+// The two key guides (GLOSSARY.md): the welcome page walks through the Groq
+// key read-ahead needs, the Gemini key guide through live mode's key.
+const WELCOME_PAGE = 'onboarding.html';
+const GEMINI_GUIDE_PAGE = 'gemini-guide.html';
 
-function GeminiGuideLink() {
+function GuideLink({ href, label }: { href: string; label: string }) {
   return (
-    <a className="provider-link" href="onboarding.html" target="_blank">
-      {t('geminiGuideLink')}
+    <a className="provider-link" href={href} target="_blank">
+      {label}
     </a>
   );
 }

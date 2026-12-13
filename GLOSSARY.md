@@ -85,3 +85,13 @@ _Avoid_: Rating, review, popup rating
 **Rating prompt** (評分詢問):
 The card the popup shows once the extension has proven useful, inviting the viewer to leave a store rating or send feedback.
 _Avoid_: Rating card, review prompt
+
+### Getting started
+
+**Welcome page** (歡迎頁):
+The page that opens once the extension is installed. It walks the viewer through creating the Groq key that the default caption mode, read-ahead, needs.
+_Avoid_: Onboarding (in prose), setup page, Groq guide
+
+**Gemini key guide** (Gemini 金鑰指引):
+A separate page that walks the viewer through creating the Gemini key that live mode needs. It is reached only from the popup, never from the welcome page.
+_Avoid_: Onboarding, Gemini tutorial

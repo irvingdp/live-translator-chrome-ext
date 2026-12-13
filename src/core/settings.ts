@@ -61,7 +61,9 @@ export const DEFAULT_SETTINGS: AppSettings = {
   // Translator are the viewer's to choose.
   readAheadRecognizer: 'groq',
   readAheadTranslator: 'groq',
-  transcriber: 'gemini',
+  // A new install starts in read-ahead mode: it needs only the Groq key the
+  // welcome page walks through. Live mode (Gemini) is the viewer's to choose.
+  transcriber: 'gemini-read-ahead',
   translationFontSize: 16,
   translationTextColor: '#fde68a',
   wordHighlight: true,
@@ -107,6 +109,9 @@ function colorValue(value: unknown, fallback: string): string {
 // The only setting whose value changes which provider runs, so an unknown
 // string has to fall back rather than reach the offscreen dispatcher.
 function transcriberValue(value: unknown): TranscriberId {
+  // Deepgram (removed in 1.5.0) was live captioning, so its users move to the
+  // live mode that is left, not to the default (read-ahead since 2.2.0).
+  if (value === 'deepgram') return 'gemini';
   return TRANSCRIBER_IDS.includes(value as TranscriberId)
     ? (value as TranscriberId)
     : DEFAULT_SETTINGS.transcriber;

@@ -5,8 +5,8 @@ Chrome 116+ 的 Manifest V3 擴充功能：在影片上顯示原文與譯文兩�
 ## 目前支援
 
 - 兩種模式，在 Popup 的「翻譯模式」下拉切換：
-  - **即時音訊模式**（預設，Gemini live translate 3.5）：擷取目前分頁的音訊（`chrome.tabCapture` + offscreen document），單一 WebSocket 同時回傳原文與譯文
-  - **預讀模式**：先讀取播放器已經載入、還沒播放的音訊並翻譯，字幕在講者開口時就出現（YouTube 與一般 HTML5 影片；見 [ADR 0005](docs/adr/0005-預讀透過緩衝擷取或影子播放器.md)）。語音辨識與翻譯可以分開選（見 [ADR 0006](docs/adr/0006-預讀的語音辨識與翻譯分開選擇.md)）；Gemini 常因過載回應失敗，不提供作為預讀的語音辨識（見 [ADR 0012](docs/adr/0012-預讀不提供Gemini語音辨識.md)）。沒選過的話，預設用 Groq Whisper 辨識、Groq（Qwen）翻譯，只需要一把 Groq 金鑰：
+  - **即時音訊模式**（Gemini live translate 3.5）：擷取目前分頁的音訊（`chrome.tabCapture` + offscreen document），單一 WebSocket 同時回傳原文與譯文
+  - **預讀模式**（預設，2.2.0 起）：先讀取播放器已經載入、還沒播放的音訊並翻譯，字幕在講者開口時就出現（YouTube 與一般 HTML5 影片；見 [ADR 0005](docs/adr/0005-預讀透過緩衝擷取或影子播放器.md)）。語音辨識與翻譯可以分開選（見 [ADR 0006](docs/adr/0006-預讀的語音辨識與翻譯分開選擇.md)）；Gemini 常因過載回應失敗，不提供作為預讀的語音辨識（見 [ADR 0012](docs/adr/0012-預讀不提供Gemini語音辨識.md)）。沒選過的話，預設用 Groq Whisper 辨識、Groq（Qwen）翻譯，只需要一把 Groq 金鑰：
     - **Groq Whisper** 辨識，搭配 **Chrome 內建翻譯**（在本機執行，不需要金鑰；這台電腦或這組語言無法使用時，自動改用 Google 網頁翻譯。這不是官方 API，可能隨時失效）。Groq 每天 2000 次的額度用完或無法回應時，字幕上的「改用本地 Whisper」按鈕會直接切換（這台電腦能跑時）
     - **本地 Whisper**：在這台電腦用 WebGPU 執行 Whisper，不需要金鑰、沒有額度。模型（large-v3-turbo 566 MB 或 small 325 MB）在 popup 確認大小後下載一次；翻譯同樣交給 Chrome 內建翻譯。沒有 WebGPU 的電腦不能使用（見 [ADR 0008](docs/adr/0008-本地Whisper在offscreen-document執行.md)）
     - **Groq（Qwen）翻譯**：搭配任一種 Whisper 時，翻譯可以改選 Groq 上的 Qwen 語言模型。它會參考前後句，成語照意思翻、用語一致，品質明顯比 Chrome 內建翻譯好。使用你的 Groq 金鑰（與 Groq Whisper 共用），每天約 1,000 個片段；翻不了的片段自動改用 Chrome 內建翻譯（見 [ADR 0011](docs/adr/0011-預讀翻譯可選用Groq的Qwen.md)）
@@ -21,7 +21,7 @@ Chrome 116+ 的 Manifest V3 擴充功能：在影片上顯示原文與譯文兩�
 - 背景透明度可調，且在字幕進行中即時生效
 - API Key 僅存放於 `chrome.storage.local`
 
-系統音訊與跨 App 置頂字幕尚未支援。預設值：即時音訊模式、字幕寬度約為視窗 70%、背景透明度 50%。
+系統音訊與跨 App 置頂字幕尚未支援。預設值：預讀模式（Groq Whisper 辨識、Groq（Qwen）翻譯，只需要一把 Groq API Key）、字幕寬度約為視窗 70%、背景透明度 50%。
 
 兩種模式的差異：
 
@@ -35,6 +35,8 @@ Chrome 116+ 的 Manifest V3 擴充功能：在影片上顯示原文與譯文兩�
 | 免費額度 | 依每分鐘 token 計算 | 每段 10～15 秒音訊算一次請求：Groq 每天 2000 次；本地 Whisper 沒有額度 |
 
 > 1.5.0 起移除了 Deepgram Nova-3 + DeepL。原本選 Deepgram 的使用者會自動改用 Gemini live。
+>
+> 2.2.0 起新安裝的預設模式改為預讀模式。已經存過設定的使用者維持原本的模式；從沒存過設定的使用者，更新後會變成預讀模式。
 
 ## Gemini Live API 
 
@@ -99,7 +101,7 @@ npm run build
 `output/chrome-mv3`。macOS 與 Windows 的正式版 Chrome 不允許直接安裝本機自行簽署的
 CRX；需要可點擊安裝的封裝版本時，必須發布到 Chrome Web Store，或由組織透過企業政策部署。
 
-在 Chrome 的擴充功能選單中右鍵點擊本擴充功能，選擇「選項」，輸入並儲存 Gemini API Key（<https://aistudio.google.com/>）。接著開啟 HTTPS 影片分頁，從 Popup 選擇服務與語言，再打開 Popup 右上角的開關。
+安裝後會自動開啟歡迎頁（`onboarding.html`），一步步帶你在 Groq Console（<https://console.groq.com/keys>）建立免費的 Groq API Key，貼到 Popup 的 Groq API Key 欄位。接著開啟 HTTPS 影片分頁，打開 Popup 右上角的開關，就會以預讀模式開始。想改用即時音訊模式時，在 Popup 切換模式，Gemini API Key 欄位下的「如何建立 Gemini API Key？」會開啟 Gemini 金鑰指引（`gemini-guide.html`），帶你在 Google AI Studio 建立金鑰。兩份指引分開，歡迎頁不提 Gemini。
 
 ## 評分與回饋
 
