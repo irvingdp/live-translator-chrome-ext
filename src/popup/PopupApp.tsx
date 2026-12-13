@@ -296,6 +296,24 @@ export function PopupApp({ api }: { api: PopupApi }) {
   const chromeBlocked = chromeStatus === 'unsupported' || chromeStatus === 'unavailable';
   const isReadAhead = transcriber === 'gemini-read-ahead';
   const closeRating = () => setRatingVisible(false);
+  // Read-ahead's Groq key: shown under whichever Groq service needs it.
+  const groqKeyField = keys.includes('groqApiKey') && (
+    <>
+      <GuideLink href={WELCOME_PAGE} label={t('groqGuideLink')} />
+      <ConfigurableSecretField
+        id="groq-key"
+        label="Groq API Key"
+        onSave={(groqApiKey) => {
+          update('groqApiKey', groqApiKey);
+        }}
+        onToggle={() => setRevealedSecret((current) =>
+          current === 'groq-key' ? undefined : 'groq-key'
+        )}
+        revealed={revealedSecret === 'groq-key'}
+        value={settings.groqApiKey}
+      />
+    </>
+  );
   return (
     <main className="popup">
       {ratingVisible && (
@@ -433,6 +451,9 @@ export function PopupApp({ api }: { api: PopupApi }) {
             {webGpu === false && (
               <p className="field-hint" role="note">{t('localWhisperNoWebGpu')}</p>
             )}
+            {/* The Groq key sits under the Groq service that needs it: the
+                recognizer, or with Local Whisper the translator. */}
+            {recognizer === 'groq' && groqKeyField}
             {recognizer === 'local' && (
               <LocalWhisperPanel
                 cached={modelCached}
@@ -495,6 +516,7 @@ export function PopupApp({ api }: { api: PopupApi }) {
             {settings.readAheadTranslator === 'groq' && (
               <p className="field-hint" role="note">{t('translatorGroqHint')}</p>
             )}
+            {recognizer !== 'groq' && groqKeyField}
             {settings.readAheadTranslator === 'chrome' && chromeBlocked && (
               <p className="field-hint" role="note">
                 {t(chromeStatus === 'unsupported'
@@ -519,23 +541,6 @@ export function PopupApp({ api }: { api: PopupApi }) {
               )}
               revealed={revealedSecret === 'gemini-key'}
               value={settings.geminiApiKey}
-            />
-          </>
-        )}
-        {keys.includes('groqApiKey') && (
-          <>
-            <GuideLink href={WELCOME_PAGE} label={t('groqGuideLink')} />
-            <ConfigurableSecretField
-              id="groq-key"
-              label="Groq API Key"
-              onSave={(groqApiKey) => {
-                update('groqApiKey', groqApiKey);
-              }}
-              onToggle={() => setRevealedSecret((current) =>
-                current === 'groq-key' ? undefined : 'groq-key'
-              )}
-              revealed={revealedSecret === 'groq-key'}
-              value={settings.groqApiKey}
             />
           </>
         )}

@@ -724,6 +724,33 @@ describe('PopupApp on a new install', () => {
     expect(screen.queryByRole('link', { name: '如何建立 Gemini API Key？' })).not.toBeInTheDocument();
   });
 
+  it('puts the Groq key right under the speech recognizer, before the translator', async () => {
+    render(<PopupApp api={createApi({ loadSettings: vi.fn().mockResolvedValue(INSTALL_DEFAULTS) })} />);
+
+    const key = await screen.findByLabelText('Groq API Key');
+    const recognizer = document.getElementById('recognizer')!;
+    const translator = document.getElementById('translator')!;
+    expect(recognizer.compareDocumentPosition(key) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(key.compareDocumentPosition(translator) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('hides the Groq key under the recognizer with Local Whisper, showing it under a Groq translator only', async () => {
+    const local = { ...INSTALL_DEFAULTS, readAheadRecognizer: 'local' } as const;
+    const { unmount } = render(<PopupApp api={createApi({
+      loadSettings: vi.fn().mockResolvedValue({ ...local, readAheadTranslator: 'chrome' }),
+    })} />);
+    await screen.findByLabelText(/翻譯服務/);
+    expect(screen.queryByLabelText('Groq API Key')).not.toBeInTheDocument();
+    unmount();
+
+    render(<PopupApp api={createApi({
+      loadSettings: vi.fn().mockResolvedValue({ ...local, readAheadTranslator: 'groq' }),
+    })} />);
+    const key = await screen.findByLabelText('Groq API Key');
+    const translator = document.getElementById('translator')!;
+    expect(translator.compareDocumentPosition(key) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it('links a missing Groq key at start to the welcome page', async () => {
     render(<PopupApp api={createApi({ loadSettings: vi.fn().mockResolvedValue(INSTALL_DEFAULTS) })} />);
 
