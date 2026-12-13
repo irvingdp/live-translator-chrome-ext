@@ -13,15 +13,14 @@ services you choose, using **your own API keys**, and draws the returned text on
 **Nothing, unless you send feedback.** There is no analytics and no telemetry. The
 developer cannot tell that you installed it, what you watched, or what was said.
 
-After you have used captions on a couple of tabs, the popup may ask you for a star
-rating, at most twice. **Clicking 4 or 5 stars sends that rating straight away**
-(with the version, provider and language below, and nothing else). Clicking 1 to 3
-stars shows a short form instead: an optional "what could be better?" choice
-(inaccurate translation, captions lag, hard-to-use interface, or other), and a
-comment box only if you choose "other"; that is sent **only when you press Send**.
-In either case the extension transmits at most:
+After you have used captions on a couple of tabs, the popup may ask, at most twice,
+whether you would rate the extension on the Chrome Web Store. **Rating on the store
+opens the store's own page; the extension sends nothing.** Choosing "Report a
+problem" instead shows a short form: a "what could be better?" choice (inaccurate
+translation, captions lag, hard-to-use interface, or other), and a comment box only
+if you choose "other". It is sent **only when you press Send**, and transmits at most:
 
-- your star rating, the choice you made and the comment you typed, if any,
+- the choice you made and the comment you typed, if any,
 - the extension version, the caption mode you use (Gemini live or read-ahead), and the
   extension's interface language.
 

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { SessionStatus } from '../core/capture-session-controller';
 import { buildFeedbackPayload, type FeedbackPayload } from '../core/feedback';
-import { websiteUrl } from '../core/links';
+import { STORE_REVIEWS_URL, websiteUrl } from '../core/links';
 import {
   INITIAL_RATING_PROMPT,
   finish,
@@ -309,13 +309,17 @@ export function PopupApp({ api }: { api: PopupApi }) {
             void updateRatingPrompt(finish);
             closeRating();
           }}
-          onSendFeedback={async (rating, issue, message) => {
+          onStoreRating={() => {
+            // The viewer can still come back to the popup; the card has done its job.
+            void updateRatingPrompt(finish);
+            closeRating();
+          }}
+          onSendFeedback={async (issue, message) => {
             await api.sendFeedback(
               buildFeedbackPayload({
                 issue,
                 message,
                 provider: settings.transcriber,
-                rating,
                 uiLanguage: t('uiLanguage'),
                 version: api.extensionVersion(),
               }),
@@ -642,6 +646,9 @@ export function PopupApp({ api }: { api: PopupApi }) {
       <footer className="popup-footer">
         <a href={websiteUrl(t('uiLanguage'))} rel="noreferrer" target="_blank">
           {t('websiteLink')}
+        </a>
+        <a href={STORE_REVIEWS_URL} rel="noreferrer" target="_blank">
+          {t('storeRatingLink')}
         </a>
       </footer>
     </main>

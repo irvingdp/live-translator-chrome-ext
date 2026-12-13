@@ -10,31 +10,29 @@ import {
 const base = {
   message: '  The captions lag on long videos.  ',
   provider: 'gemini' as const,
-  rating: 2,
   uiLanguage: 'zh-TW',
   version: '1.4.0',
 };
 
 describe('feedback', () => {
-  it('accepts a rating with no comment and caps the comment length', () => {
-    expect(validateFeedback('   ')).toBeUndefined();
+  it('needs some text for "other" and caps its length', () => {
+    expect(validateFeedback('   ')).toBe('messageMissing');
     expect(validateFeedback('ok')).toBeUndefined();
     expect(validateFeedback('x'.repeat(MAX_FEEDBACK_LENGTH + 1))).toBe('messageTooLong');
   });
 
-  it('sends only the listed fields, never an email', () => {
+  it('sends only the listed fields, never stars or an email', () => {
     const payload = buildFeedbackPayload({
       ...base,
       issue: 'other',
       // Anything else a caller passes along must not leak out.
-      ...({ apiKey: 'secret', email: 'me@example.com', tabUrl: 'https://private.example' } as object),
+      ...({ apiKey: 'secret', email: 'me@example.com', rating: 5, tabUrl: 'https://private.example' } as object),
     });
 
     expect(payload).toEqual({
       issue: 'other',
       message: 'The captions lag on long videos.',
       provider: 'gemini',
-      rating: 2,
       uiLanguage: 'zh-TW',
       version: '1.4.0',
     });
@@ -45,7 +43,6 @@ describe('feedback', () => {
       issue,
       message: '',
       provider: 'gemini',
-      rating: 2,
       uiLanguage: 'zh-TW',
       version: '1.4.0',
     });

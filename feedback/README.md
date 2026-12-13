@@ -1,13 +1,13 @@
 # Feedback endpoint
 
-The popup's rating card sends every rating, with an optional comment, to a
+The popup's feedback form sends each problem report, with its comment, to a
 Google Apps Script web app. The script writes each submission to a Google Sheet and emails it to
 irvingdp@gmail.com. There is no other backend.
 
 ## What is sent
 
-`rating`, optional `issue` (`inaccurate` / `delay` / `ui` / `other`),
-`message` (only with `other`, may be empty), `version`, `provider`, `uiLanguage` —
+`issue` (`inaccurate` / `delay` / `ui` / `other`),
+`message` (only with `other`, where it is required), `version`, `provider`, `uiLanguage` —
 nothing else, and no email (see `buildFeedbackPayload` in `src/core/feedback.ts`). No tab URL,
 API key or caption text.
 
@@ -29,11 +29,20 @@ To check it by hand:
 
 ```bash
 curl -L -H 'Content-Type: text/plain' \
-  -d '{"rating":2,"message":"test","version":"dev","provider":"gemini","uiLanguage":"en"}' \
+  -d '{"issue":"other","message":"test","version":"dev","provider":"gemini","uiLanguage":"en"}' \
   '<web app URL>'
 ```
 
 A new row and an email should arrive.
+
+## Feedback without stars (2.2.0)
+
+From 2.2.0 the extension sends no `rating`: stars belong on the store page,
+so the popup only asks for an issue. Older versions still send a `rating`,
+often with no `issue`. The script takes either, leaves the Rating column empty
+when there are no stars, and rejects a request with neither. **Redeploy the
+script (below) before releasing 2.2.0**, or the old script will turn away
+every new report.
 
 ## Updating the script
 

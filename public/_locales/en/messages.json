@@ -426,15 +426,21 @@
       }
     }
   },
-  "ratingStarLabel": {
-    "message": "$1 stars",
-    "description": "Accessible label for one star button in the rating card. $1 is a number from 1 to 5.",
-    "placeholders": {
-      "count": {
-        "content": "$1",
-        "example": "4"
-      }
-    }
+  "ratingAsk": {
+    "message": "A rating on the Chrome Web Store helps more people find it.",
+    "description": "Rating prompt line under the title, asking for a store rating."
+  },
+  "storeRatingLink": {
+    "message": "Rate on the store",
+    "description": "Link that opens the Chrome Web Store review page, in the rating prompt and the popup footer."
+  },
+  "ratingReport": {
+    "message": "Report a problem",
+    "description": "Rating prompt button that opens the private feedback form."
+  },
+  "feedbackMessageMissing": {
+    "message": "Please describe the problem.",
+    "description": "Validation error: Other was chosen but nothing was typed."
   },
   "ratingLater": {
     "message": "Later",
@@ -449,7 +455,7 @@
     "description": "Label of the free-text box shown when the feedback drop-down is set to Other."
   },
   "feedbackPrivacyNote": {
-    "message": "Sends only what you type, your rating, the extension version, provider and UI language. Never your tab URL, API keys or captions.",
+    "message": "Sends only the problem you pick, what you type, the extension version, provider and UI language. Never your tab URL, API keys or captions.",
     "description": "Small print under the feedback form explaining exactly what is sent."
   },
   "feedbackSubmit": {
@@ -491,7 +497,7 @@
     "description": "Feedback submit button after a failed send."
   },
   "feedbackIssueLabel": {
-    "message": "What could be better? (optional)",
+    "message": "What could be better?",
     "description": "Label of the optional drop-down in the feedback form."
   },
   "feedbackIssueNone": {

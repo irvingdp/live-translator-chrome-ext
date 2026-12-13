@@ -3,6 +3,9 @@ import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:f
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+const STORE_REVIEWS =
+  'https://chromewebstore.google.com/detail/ehgfnhdncllgdojcgchaehioknjloikn/reviews';
+
 const builtExtension = resolve('output/chrome-mv3');
 const VIDEO_PAGE = '<!doctype html><title>Video</title><video src="" controls></video>';
 
@@ -73,6 +76,8 @@ async function popupState() {
     return {
       title: card?.querySelector('h2')?.textContent ?? null,
       stars: card?.querySelectorAll('.rating-star').length ?? 0,
+      cardStore: card?.querySelector<HTMLAnchorElement>('.rating-store')?.href ?? null,
+      footerLinks: [...popup!.document.querySelectorAll<HTMLAnchorElement>('.popup-footer a')].map((a) => a.href),
       website: popup!.document.querySelector<HTMLAnchorElement>('.popup-footer a')?.href,
     };
   });
@@ -89,38 +94,12 @@ test('asks for a rating in the popup of the second authorized tab', async () => 
   await openPopupOn('https://video.example/second');
 
   await expect.poll(async () => (await popupState()).title).toMatch(/Enjoying .+\?|好用嗎？/);
-  expect((await popupState()).stars).toBe(5);
+  const state = await popupState();
+  // No stars of its own: a store rating can only be left on the store page.
+  expect(state.stars).toBe(0);
+  expect(state.cardStore).toBe(STORE_REVIEWS);
   const stored = await worker.evaluate(() => chrome.storage.local.get('ratingPrompt'));
   expect(stored.ratingPrompt).toMatchObject({ tabCount: 2 });
-});
-
-test('hovering each star in the real popup lights the stars up to it', async () => {
-  await worker.evaluate(() =>
-    chrome.storage.local.set({
-      ratingPrompt: { recentTabIds: [987654], started: true, status: 'pending', tabCount: 1 },
-    }),
-  );
-  await openPopupOn('https://video.example/second');
-  await expect.poll(async () => (await popupState()).stars).toBe(5);
-
-  for (const n of [1, 2, 3, 4, 5]) {
-    // Re-dispatch on every poll: under load the first event can land before
-    // React has attached its listeners.
-    await expect
-      .poll(
-        () =>
-          extensionPage.evaluate((index) => {
-            const [popup] = chrome.extension.getViews({ type: 'popup' });
-            const stars = [...popup!.document.querySelectorAll('.rating-star')];
-            stars[index]!.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
-            return new Promise<boolean[]>((done) =>
-              requestAnimationFrame(() => done(stars.map((star) => star.classList.contains('filled')))),
-            );
-          }, n - 1),
-        { message: `hovering star ${n}` },
-      )
-      .toEqual([1, 2, 3, 4, 5].map((i) => i <= n));
-  }
 });
 
 test('does not ask before captions have ever started', async () => {
@@ -129,4 +108,5 @@ test('does not ask before captions have ever started', async () => {
   const state = await popupState();
   expect(state.title).toBeNull();
   expect(state.website).toMatch(/^https:\/\/irvingdp\.github\.io\/live-translator-chrome-ext\//);
+  expect(state.footerLinks).toContain(STORE_REVIEWS);
 });
