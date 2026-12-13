@@ -1,5 +1,6 @@
-// Sends optional user feedback to the developer's Google Apps Script, which
-// writes it to a Sheet and emails it on. See feedback/README.md.
+// Sends feedback (GLOSSARY.md) to the developer's Google Apps Script, which
+// writes it to a Sheet and emails it on. See feedback/README.md. Feedback
+// carries no stars: a store rating can only be left on the store page.
 //
 // The request is a no-cors text/plain POST: a "simple" request that needs no
 // host permission, so shipping this adds no permission warning. The price is
@@ -15,12 +16,11 @@ export const FEEDBACK_ENDPOINT =
 export const MAX_FEEDBACK_LENGTH = 2000;
 
 // What the user picked under "what could be better?". Only "other" comes with
-// free text.
+// free text, and it needs some.
 export const FEEDBACK_ISSUES = ['inaccurate', 'delay', 'ui', 'other'] as const;
 export type FeedbackIssue = (typeof FEEDBACK_ISSUES)[number];
 
 export interface FeedbackPayload {
-  rating: number;
   issue?: FeedbackIssue;
   message: string;
   version: string;
@@ -28,11 +28,13 @@ export interface FeedbackPayload {
   uiLanguage: string;
 }
 
-export type FeedbackError = 'messageTooLong';
+export type FeedbackError = 'messageTooLong' | 'messageMissing';
 
-// The comment is optional: a rating on its own is worth sending.
+// "Other" says nothing without its text, so it needs some.
 export function validateFeedback(message: string): FeedbackError | undefined {
-  return message.trim().length > MAX_FEEDBACK_LENGTH ? 'messageTooLong' : undefined;
+  const length = message.trim().length;
+  if (length === 0) return 'messageMissing';
+  return length > MAX_FEEDBACK_LENGTH ? 'messageTooLong' : undefined;
 }
 
 // Only the fields listed here ever leave the device: no email, no tab URL, no
@@ -40,7 +42,6 @@ export function validateFeedback(message: string): FeedbackError | undefined {
 export function buildFeedbackPayload(input: FeedbackPayload): FeedbackPayload {
   const issue = FEEDBACK_ISSUES.find((value) => value === input.issue);
   return {
-    rating: input.rating,
     ...(issue ? { issue } : {}),
     // Free text only accompanies "other"; anything typed before switching
     // away is dropped rather than sent.

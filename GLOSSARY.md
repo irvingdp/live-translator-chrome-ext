@@ -71,3 +71,17 @@ _Avoid_: Translation provider, MT
 **Cue** (定時字幕):
 A read-ahead caption pinned to the media time its speech starts. It appears when the main player reaches that time.
 _Avoid_: Timed caption, subtitle entry
+
+### Ratings and feedback
+
+**Store rating** (商店評分):
+The stars and review a viewer leaves on the extension's Chrome Web Store page. Only the viewer can leave one, signed in on that page.
+_Avoid_: Rating (alone), review score
+
+**Feedback** (回饋):
+A private problem report a viewer sends to the developer from the extension. It carries no stars and is never public.
+_Avoid_: Rating, review, popup rating
+
+**Rating prompt** (評分詢問):
+The card the popup shows once the extension has proven useful, inviting the viewer to leave a store rating or send feedback.
+_Avoid_: Rating card, review prompt

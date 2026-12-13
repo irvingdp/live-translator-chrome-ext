@@ -35,10 +35,11 @@ function doPost(e) {
       return reply('bad_request');
     }
 
-    const rating = Number(data.rating);
+    // Since 2.2.0 the extension sends no stars, only an issue; versions before
+    // it send a rating, often with no issue. Either is worth recording.
+    const stars = Number(data.rating);
+    const rating = stars >= 1 && stars <= 5 ? stars : '';
     const message = String(data.message || '').trim().slice(0, MAX_MESSAGE);
-    // The comment is optional; a bare rating is still worth recording.
-    if (!(rating >= 1 && rating <= 5)) return reply('bad_request');
     const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(data.email || ''))
       ? String(data.email).slice(0, 254)
       : '';
@@ -46,6 +47,7 @@ function doPost(e) {
     const provider = clip(data.provider, 20);
     const uiLanguage = clip(data.uiLanguage, 20);
     const issue = Object.prototype.hasOwnProperty.call(ISSUES, data.issue) ? data.issue : '';
+    if (!rating && !issue) return reply('bad_request');
 
     const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
     sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
@@ -54,9 +56,9 @@ function doPost(e) {
 
     const mail = {
       to: RECIPIENT,
-      subject: `[Bilingual Live Captions] ${rating}★ feedback (v${version})`,
+      subject: `[Bilingual Live Captions] ${rating ? `${rating}★` : ISSUES[issue]} feedback (v${version})`,
       body: [
-        `Rating: ${rating}/5`,
+        `Rating: ${rating ? `${rating}/5` : '(none)'}`,
         `Issue: ${issue ? ISSUES[issue] : '(none)'}`,
         `Provider: ${provider}`,
         `UI language: ${uiLanguage}`,

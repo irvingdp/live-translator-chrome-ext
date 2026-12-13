@@ -755,126 +755,45 @@ describe('PopupApp rating card', () => {
     expect(screen.queryByText('雙語即時字幕翻譯好用嗎？')).not.toBeInTheDocument();
   });
 
-  async function findStars() {
-    return Promise.all(
-      [1, 2, 3, 4, 5].map((n) => screen.findByRole('button', { name: `${n} 顆星` })),
-    );
-  }
-  const litStars = (stars: HTMLElement[]) =>
-    stars.filter((star) => star.classList.contains('filled')).length;
+  const openForm = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: '回報問題' }));
+    return screen.getByLabelText('哪裡可以做得更好？');
+  };
 
-  it.each([1, 2, 3, 4, 5])('hovering star %i lights exactly the stars up to it', async (n) => {
-    render(<PopupApp api={ratingApi()} />);
-    const stars = await findStars();
-
-    fireEvent.mouseEnter(stars[n - 1]!);
-
-    expect(stars.map((star) => star.classList.contains('filled'))).toEqual(
-      [1, 2, 3, 4, 5].map((i) => i <= n),
-    );
-    fireEvent.mouseLeave(stars[n - 1]!.parentElement!);
-    expect(litStars(stars)).toBe(0);
-  });
-
-  it.each([1, 2, 3, 4, 5])('keyboard focus on star %i previews the same as hover', async (n) => {
-    render(<PopupApp api={ratingApi()} />);
-    const stars = await findStars();
-
-    fireEvent.focus(stars[n - 1]!);
-    expect(litStars(stars)).toBe(n);
-    fireEvent.blur(stars[n - 1]!);
-    expect(litStars(stars)).toBe(0);
-  });
-
-  it.each([1, 2, 3])('clicking star %i shows the feedback form and keeps that many stars lit', async (n) => {
+  it('asks for a store rating or feedback, with no stars of its own', async () => {
     const api = ratingApi();
     render(<PopupApp api={api} />);
-    const stars = await findStars();
 
-    fireEvent.click(stars[n - 1]!);
-    // The pointer has left the stars to type in the form.
-    fireEvent.mouseLeave(stars[n - 1]!.parentElement!);
-
-    expect(screen.getByLabelText('哪裡可以做得更好？（選填）')).toBeVisible();
-    // The text box only appears once "other" is chosen.
-    expect(document.querySelector('.rating-card textarea')).toBeNull();
-    expect(screen.getByRole('button', { name: '送出' })).toBeEnabled();
-    expect(litStars(stars)).toBe(n);
-    expect(stars[n - 1]).toHaveAttribute('aria-pressed', 'true');
-    // Nothing navigates away from the popup, and nothing is sent yet.
-    expect(screen.queryByText(/線上應用程式商店/)).not.toBeInTheDocument();
+    const card = (await screen.findByRole('heading', { name: '雙語即時字幕翻譯好用嗎？' })).closest('section')!;
+    expect(within(card).getByRole('link', { name: '到商店評分' })).toHaveAttribute(
+      'href',
+      'https://chromewebstore.google.com/detail/ehgfnhdncllgdojcgchaehioknjloikn/reviews',
+    );
+    expect(within(card).getByRole('button', { name: '回報問題' })).toBeVisible();
+    expect(within(card).queryByText('★')).not.toBeInTheDocument();
     expect(api.sendFeedback).not.toHaveBeenCalled();
   });
 
-  it.each([4, 5])('clicking star %i sends the rating at once, with no form and no Send button', async (n) => {
+  it('opening the store finishes the prompt and sends nothing', async () => {
     const api = ratingApi();
     render(<PopupApp api={api} />);
-    const stars = await findStars();
+    const card = (await screen.findByRole('heading', { name: '雙語即時字幕翻譯好用嗎？' })).closest('section')!;
 
-    fireEvent.click(stars[n - 1]!);
+    const store = within(card).getByRole('link', { name: '到商店評分' });
+    expect(store).toHaveAttribute('target', '_blank');
+    fireEvent.click(store);
 
-    expect(api.sendFeedback).toHaveBeenCalledOnce();
-    expect(api.sendFeedback).toHaveBeenCalledWith({
-      message: '',
-      provider: 'gemini',
-      rating: n,
-      uiLanguage: 'zh-Hant-TW',
-      version: '1.4.0',
-    });
-    expect(screen.queryByLabelText('哪裡可以做得更好？（選填）')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: '送出' })).not.toBeInTheDocument();
-    expect(await screen.findByText('謝謝你的回饋！')).toBeVisible();
+    expect(screen.queryByText('雙語即時字幕翻譯好用嗎？')).not.toBeInTheDocument();
+    expect(api.sendFeedback).not.toHaveBeenCalled();
     await waitFor(() =>
       expect(api.saveRatingPrompt).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'done' })),
     );
   });
 
-  it.each([4, 5])('a failed one-click %i-star rating offers a retry, not a form', async (n) => {
-    const sendFeedback = vi.fn()
-      .mockRejectedValueOnce(new TypeError('offline'))
-      .mockResolvedValueOnce(undefined);
-    const api = ratingApi({ sendFeedback });
-    render(<PopupApp api={api} />);
-    const stars = await findStars();
-
-    fireEvent.click(stars[n - 1]!);
-
-    expect(await screen.findByRole('alert')).toHaveTextContent('送出失敗');
-    expect(screen.queryByLabelText('哪裡可以做得更好？（選填）')).not.toBeInTheDocument();
-    expect(api.saveRatingPrompt).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'done' }));
-
-    fireEvent.click(screen.getByRole('button', { name: '重試' }));
-    expect(await screen.findByText('謝謝你的回饋！')).toBeVisible();
-    expect(sendFeedback).toHaveBeenCalledTimes(2);
-    expect(sendFeedback).toHaveBeenLastCalledWith(expect.objectContaining({ rating: n }));
-  });
-
-  it.each([1, 2, 3])('star %i can be sent on its own with the Send button', async (n) => {
-    const api = ratingApi();
-    render(<PopupApp api={api} />);
-    const stars = await findStars();
-
-    fireEvent.click(stars[n - 1]!);
-    fireEvent.click(screen.getByRole('button', { name: '送出' }));
-
-    expect(await screen.findByText('謝謝你的回饋！')).toBeVisible();
-    expect(api.sendFeedback).toHaveBeenCalledWith({
-      message: '',
-      provider: 'gemini',
-      rating: n,
-      uiLanguage: 'zh-Hant-TW',
-      version: '1.4.0',
-    });
-    await waitFor(() =>
-      expect(api.saveRatingPrompt).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'done' })),
-    );
-  });
-
-  it('offers the four choices under "what could be better?"', async () => {
+  it('offers the four choices under "what could be better?" and needs one to send', async () => {
     render(<PopupApp api={ratingApi()} />);
-    fireEvent.click(await screen.findByRole('button', { name: '2 顆星' }));
+    const select = await openForm();
 
-    const select = screen.getByLabelText('哪裡可以做得更好？（選填）');
     expect([...select.querySelectorAll('option')].map((option) => option.textContent)).toEqual([
       '請選擇',
       '字幕翻譯不精準',
@@ -883,18 +802,18 @@ describe('PopupApp rating card', () => {
       '其他',
     ]);
     expect(select).toHaveValue('');
+    expect(screen.getByRole('button', { name: '送出' })).toBeDisabled();
   });
 
   it.each([
     ['字幕翻譯不精準', 'inaccurate'],
     ['字幕延遲', 'delay'],
     ['UI 介面不友善', 'ui'],
-  ])('choosing "%s" sends that choice with no text box', async (label, issue) => {
+  ])('choosing "%s" sends that choice with no text box and no stars', async (label, issue) => {
     const api = ratingApi();
     render(<PopupApp api={api} />);
-    fireEvent.click(await screen.findByRole('button', { name: '3 顆星' }));
+    const select = await openForm();
 
-    const select = screen.getByLabelText('哪裡可以做得更好？（選填）');
     fireEvent.change(select, { target: { value: issue } });
     expect(select).toHaveDisplayValue(label);
     expect(document.querySelector('.rating-card textarea')).toBeNull();
@@ -905,20 +824,19 @@ describe('PopupApp rating card', () => {
       issue,
       message: '',
       provider: 'gemini',
-      rating: 3,
       uiLanguage: 'zh-Hant-TW',
       version: '1.4.0',
     });
+    await waitFor(() =>
+      expect(api.saveRatingPrompt).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'done' })),
+    );
   });
 
   it('choosing "other" reveals a text box and sends what is typed', async () => {
     const api = ratingApi();
     render(<PopupApp api={api} />);
-    fireEvent.click(await screen.findByRole('button', { name: '2 顆星' }));
+    fireEvent.change(await openForm(), { target: { value: 'other' } });
 
-    fireEvent.change(screen.getByLabelText('哪裡可以做得更好？（選填）'), {
-      target: { value: 'other' },
-    });
     fireEvent.change(screen.getByLabelText('請說明'), { target: { value: '想要更大的字' } });
     fireEvent.click(screen.getByRole('button', { name: '送出' }));
 
@@ -927,18 +845,26 @@ describe('PopupApp rating card', () => {
       issue: 'other',
       message: '想要更大的字',
       provider: 'gemini',
-      rating: 2,
       uiLanguage: 'zh-Hant-TW',
       version: '1.4.0',
     });
-    expect(document.querySelector('.rating-card input')).toBeNull();
+  });
+
+  it('"other" with nothing typed asks for a description instead of sending', async () => {
+    const api = ratingApi();
+    render(<PopupApp api={api} />);
+    fireEvent.change(await openForm(), { target: { value: 'other' } });
+
+    fireEvent.click(screen.getByRole('button', { name: '送出' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent('請說明遇到的問題。');
+    expect(api.sendFeedback).not.toHaveBeenCalled();
   });
 
   it('hides the text box again and drops its text when switching away from "other"', async () => {
     const api = ratingApi();
     render(<PopupApp api={api} />);
-    fireEvent.click(await screen.findByRole('button', { name: '1 顆星' }));
-    const select = screen.getByLabelText('哪裡可以做得更好？（選填）');
+    const select = await openForm();
 
     fireEvent.change(select, { target: { value: 'other' } });
     fireEvent.change(screen.getByLabelText('請說明'), { target: { value: '不要送出這段' } });
@@ -955,21 +881,29 @@ describe('PopupApp rating card', () => {
   it('keeps the text and offers a retry when sending fails', async () => {
     const api = ratingApi({ sendFeedback: vi.fn().mockRejectedValue(new TypeError('offline')) });
     render(<PopupApp api={api} />);
-
-    fireEvent.click(await screen.findByRole('button', { name: '1 顆星' }));
-    fireEvent.change(screen.getByLabelText('哪裡可以做得更好？（選填）'), {
-      target: { value: 'other' },
-    });
-    fireEvent.change(screen.getByLabelText('請說明'), {
-      target: { value: '無法啟動' },
-    });
+    fireEvent.change(await openForm(), { target: { value: 'other' } });
+    fireEvent.change(screen.getByLabelText('請說明'), { target: { value: '無法啟動' } });
     fireEvent.click(screen.getByRole('button', { name: '送出' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('送出失敗');
-    expect(screen.getByLabelText('哪裡可以做得更好？（選填）')).toHaveValue('other');
+    expect(screen.getByLabelText('哪裡可以做得更好？')).toHaveValue('other');
     expect(screen.getByLabelText('請說明')).toHaveValue('無法啟動');
     expect(screen.getByRole('button', { name: '重試' })).toBeEnabled();
     expect(api.saveRatingPrompt).not.toHaveBeenCalledWith(expect.objectContaining({ status: 'done' }));
+  });
+
+  it('closing the form unsent snoozes, like "later"', async () => {
+    const api = ratingApi();
+    render(<PopupApp api={api} />);
+    await openForm();
+
+    fireEvent.click(screen.getByRole('button', { name: '關閉' }));
+
+    expect(screen.queryByText('雙語即時字幕翻譯好用嗎？')).not.toBeInTheDocument();
+    expect(api.sendFeedback).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(api.saveRatingPrompt).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'snoozed' })),
+    );
   });
 
   it('snoozes on "later" and hides the card', async () => {
@@ -982,6 +916,17 @@ describe('PopupApp rating card', () => {
     await waitFor(() =>
       expect(api.saveRatingPrompt).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'snoozed' })),
     );
+  });
+
+  it('keeps a store rating link in the footer, even with no prompt showing', async () => {
+    render(<PopupApp api={createApi()} />);
+
+    const footer = (await screen.findByRole('link', { name: '官網' })).closest('footer')!;
+    expect(within(footer).getByRole('link', { name: '到商店評分' })).toHaveAttribute(
+      'href',
+      'https://chromewebstore.google.com/detail/ehgfnhdncllgdojcgchaehioknjloikn/reviews',
+    );
+    expect(screen.queryByText('雙語即時字幕翻譯好用嗎？')).not.toBeInTheDocument();
   });
 
   it('links to the Chinese website from the footer', async () => {
